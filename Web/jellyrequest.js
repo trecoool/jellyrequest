@@ -423,7 +423,9 @@
         });
     }
 
-    function escapeHtml(str) { if (!str) return ''; const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+    function escapeHtml(str) { if (!str) return ''; const d = document.createElement('div'); d.textContent = str; return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    // Escaped text with http(s) URLs turned into links.
+    function linkify(str) { return escapeHtml(str).replace(/https?:\/\/[^\s<]+/gi, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`); }
     function safeUrl(str) { if (!str) return ''; const s = String(str).trim(); return /^https?:\/\//i.test(s) ? s : ''; }
     // "Apr 18th 2026" — short month + ordinal day + year. Ordinal suffix
     // is "th" for 11/12/13 regardless of their ones digit, then st/nd/rd/th by ones.
@@ -1042,7 +1044,7 @@
         }
         if (req.Status === 'rejected' && req.RejectionReason) extraInfo += `<div class="jellyrequest-rejection">Reason: ${escapeHtml(req.RejectionReason)}</div>`;
 
-        // Details block — shows the data the user submitted. Order: Link, IMDB Code, Notes, Custom fields.
+        // Details block — user's submitted data (Link, IMDB Code, Notes, Custom fields), then admin's done message.
         let details = '';
         const detailRows = [];
         if (req.ImdbLink) {
@@ -1067,6 +1069,9 @@
                     });
                 }
             } catch {}
+        }
+        if (req.Status === 'done' && req.MediaLink) {
+            detailRows.push(`<div class="jellyrequest-detail"><span class="jellyrequest-detail-label">Message:</span> ${linkify(req.MediaLink)}</div>`);
         }
         if (detailRows.length > 0) details = `<div class="jellyrequest-details">${detailRows.join('')}</div>`;
 
@@ -1096,7 +1101,7 @@
                 actions.appendChild(delBtn);
             } else if (req.Status === 'pending') {
                 const doneBtn = document.createElement('button'); doneBtn.className = 'success'; doneBtn.textContent = 'Done';
-                doneBtn.addEventListener('click', async () => { const ml = await showPrompt('Media link (optional):', 'https://...'); if (ml === null) return; try { await changeStatus(req.Id, 'done', ml || undefined); renderAdminList(); updateNotificationBadge(); } catch (e) { alert(e.message); } });
+                doneBtn.addEventListener('click', async () => { const ml = await showPrompt('Message to requester (optional):', 'Added! / https://...'); if (ml === null) return; try { await changeStatus(req.Id, 'done', ml || undefined); renderAdminList(); updateNotificationBadge(); } catch (e) { alert(e.message); } });
                 actions.appendChild(doneBtn);
                 const rejBtn = document.createElement('button'); rejBtn.className = 'danger'; rejBtn.textContent = 'Reject';
                 rejBtn.addEventListener('click', async () => { const r = await showPrompt('Rejection reason (optional):', 'Not available'); if (r === null) return; try { await changeStatus(req.Id, 'rejected', undefined, r || undefined); renderAdminList(); updateNotificationBadge(); } catch (e) { alert(e.message); } });
