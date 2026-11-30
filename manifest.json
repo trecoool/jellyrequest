@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.0.4.0",
+        "changelog": "- Message written when marking a request done is now shown to the requester (labelled \"Message\", below their notes), including messages written before this update; URLs in it are clickable\n- Admin Done prompt renamed \"Message to requester\"\n- Security: quotes are now escaped in displayed text, closing an injection through the request link field",
+        "targetAbi": "10.11.6.0",
+        "sourceUrl": "https://github.com/trecoool/jellyrequest/releases/download/v1.0.4.0/jellyrequest_1.0.4.0.zip",
+        "checksum": "b4231d8f0399d14edeed317a4161bf82",
+        "timestamp": "2026-11-30T11:43:51Z"
+      },
+      {
         "version": "1.0.3.0",
         "changelog": "- Optional confirmation checkbox at the end of the request form (config: Confirmation Checkbox Text, HTML allowed); submit stays disabled until ticked\n- Desktop: request modal fits its content instead of filling the screen\n- Mobile keyboard scroll aid now applies to touch devices only",
         "targetAbi": "10.11.6.0",
